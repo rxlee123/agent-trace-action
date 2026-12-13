@@ -1,0 +1,9 @@
+{"span_id": "root", "parent_id": null, "name": "support-agent", "kind": "agent", "duration_ms": 4200, "tokens": 0, "status": "ok", "start_ms": 0}
+{"span_id": "plan", "parent_id": "root", "name": "plan", "kind": "llm", "duration_ms": 800, "tokens": 640, "status": "ok", "start_ms": 10}
+{"span_id": "s1", "parent_id": "root", "name": "search_docs", "kind": "tool", "duration_ms": 300, "tokens": 0, "status": "ok", "start_ms": 820}
+{"span_id": "s2", "parent_id": "root", "name": "search_docs", "kind": "tool", "duration_ms": 250, "tokens": 0, "status": "ok", "start_ms": 1130}
+{"span_id": "s3", "parent_id": "root", "name": "search_docs", "kind": "tool", "duration_ms": 200, "tokens": 0, "status": "ok", "start_ms": 1390}
+{"span_id": "sub", "parent_id": "root", "name": "refund-subagent", "kind": "agent", "duration_ms": 1500, "tokens": 0, "status": "ok", "start_ms": 1600}
+{"span_id": "sub-llm", "parent_id": "sub", "name": "decide_refund", "kind": "llm", "duration_ms": 900, "tokens": 820, "status": "ok", "start_ms": 1610}
+{"span_id": "sub-tool", "parent_id": "sub", "name": "lookup_order", "kind": "tool", "duration_ms": 400, "tokens": 0, "status": "ok", "start_ms": 2520}
+{"span_id": "answer", "parent_id": "root", "name": "compose_answer", "kind": "llm", "duration_ms": 1000, "tokens": 540, "status": "ok", "start_ms": 3150}

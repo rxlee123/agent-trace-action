@@ -1,0 +1,123 @@
+# Agent Trace Loop & Latency Gate
+
+[![CI](https://github.com/rxlee123/agent-trace-action/actions/workflows/ci.yml/badge.svg)](https://github.com/rxlee123/agent-trace-action/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/rxlee123/agent-trace-action)](https://github.com/rxlee123/agent-trace-action/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-teal.svg)](LICENSE)
+
+Fail a pull request when an AI agent starts looping on a tool, gets slower, nests too deep or emits error spans. This MIT GitHub Action reads a local JSON or JSONL trace written by your test suite. The Python 3.12 analyzer uses only the standard library, makes no network calls and needs no API keys.
+
+## What it checks
+
+- **Span structure**: duplicate `span_id`s, orphans (parent missing) and parent cycles.
+- **Depth**: span tree depth, with the root at depth 1.
+- **Latency**: summed duration of root spans, plus self time (duration minus children) for every span.
+- **Tool loops**: the same tool called more than `max-repeated-tool-calls` times under one parent, either back to back (`consecutive`) or interleaved with other steps (`excessive`).
+- **Errors**: spans whose status is `error`, `failed`, `fail`, `exception` or `timeout`.
+
+## Try it
+
+Copy [the example trace](examples/agent-trace.jsonl) into your repository, or point `trace-file` at a trace your tests produce. Save this as `.github/workflows/agent-trace.yml`:
+
+```yaml
+name: Agent trace budget
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  trace:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: rxlee123/agent-trace-action@v1
+        id: trace
+        with:
+          trace-file: examples/agent-trace.jsonl
+          max-total-duration-ms: '5000'
+          max-span-depth: '12'
+          max-repeated-tool-calls: '4'
+          max-error-spans: '0'
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.trace.outputs.report-path != ''
+        with:
+          name: agent-trace-report
+          path: ${{ steps.trace.outputs.report-path }}
+```
+
+## Trace format
+
+One span per line (JSONL), a JSON array, or `{"spans": [...]}`:
+
+```json
+{"span_id": "s1", "parent_id": "root", "name": "search_docs", "kind": "tool", "duration_ms": 300, "tokens": 0, "status": "ok", "start_ms": 820}
+```
+
+| Field | Required | Notes |
+| --- | --- | --- |
+| `span_id` | yes | string or integer, unique |
+| `parent_id` | no | `null` or empty for roots; `parent_span_id` also accepted |
+| `name` | yes | tool or step name; tool loops group by this |
+| `kind` | yes | `llm`, `tool` or `agent` |
+| `duration_ms` | yes | number >= 0 |
+| `tokens` | no | integer, default 0 |
+| `status` | no | default `ok` |
+| `start_ms` | no | orders siblings; file order is used otherwise |
+
+## Inputs
+
+| Input | Default | Description |
+| --- | --- | --- |
+| `trace-file` | required | JSON or JSONL span file |
+| `max-total-duration-ms` | blank (off) | Maximum summed root-span duration |
+| `max-span-depth` | `12` | Maximum tree depth |
+| `max-repeated-tool-calls` | `4` | Maximum calls to one tool under one parent |
+| `max-error-spans` | `0` | Maximum error spans |
+| `fail-on-breach` | `true` | Set `false` to report breaches as warnings only |
+
+## Outputs
+
+`status` (`pass` or `fail`), `span-count`, `total-duration-ms`, `max-depth`, `loop-warnings` and `report-path` (absolute path to the JSON report).
+
+Exit codes: 0 pass, 1 enforced breach, 2 invalid trace or input.
+
+## Example Job Summary
+
+Run against the bundled sample with `max-repeated-tool-calls: '2'`:
+
+## ❌ Agent Trace Gate: FAIL
+
+9 spans · 4200 ms total · depth 3 · 2000 tokens · 1 loop warnings
+
+| Budget | Value | Limit | Result |
+| --- | ---: | ---: | :---: |
+| `span-structure` | 0 | 0 | ✅ ok |
+| `max-total-duration-ms` | 4200 | 5000 | ✅ ok |
+| `max-span-depth` | 3 | 12 | ✅ ok |
+| `max-repeated-tool-calls` | 3 | 2 | ❌ breach |
+| `max-error-spans` | 0 | 0 | ✅ ok |
+
+| Span | Kind | Depth | Self ms | Total ms | Tokens | Status |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| compose_answer | llm | 2 | 1000 | 1000 | 540 | ok |
+| decide_refund | llm | 3 | 900 | 900 | 820 | ok |
+| plan | llm | 2 | 800 | 800 | 640 | ok |
+
+| Tool | Type | Calls | Limit | Parent |
+| --- | --- | ---: | ---: | --- |
+| search_docs | consecutive | 3 | 2 | root |
+
+## Local run
+
+```bash
+TRACE_FILE=examples/agent-trace.jsonl MAX_TOTAL_DURATION_MS=5000 python src/agent_trace_action.py
+python -m pip install pytest && python -m pytest -q
+```
+
+## Related
+
+- [agent-trace-core](https://github.com/rxlee123/agent-trace-core): MIT Python library for agent trace analysis.
+- More free tools: [rxlee123.github.io](https://rxlee123.github.io/).
+- Optional paid add-on: the [$39 Complete Suite](https://rxlee3.gumroad.com/l/qklfjg) bundles the Pro kits. This action stays free and fully functional without it.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

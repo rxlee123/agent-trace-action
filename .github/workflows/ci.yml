@@ -1,0 +1,45 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pytest && python -m pytest -q
+      - uses: ./
+        id: gate
+        with:
+          trace-file: examples/agent-trace.jsonl
+          max-total-duration-ms: '5000'
+      - uses: ./
+        id: warn
+        with:
+          trace-file: examples/agent-trace.jsonl
+          max-repeated-tool-calls: '2'
+          fail-on-breach: 'false'
+      - name: Verify outputs and report
+        env:
+          STATUS: ${{ steps.gate.outputs.status }}
+          WARN: ${{ steps.warn.outputs.status }}
+          SPANS: ${{ steps.gate.outputs.span-count }}
+          TOTAL: ${{ steps.gate.outputs.total-duration-ms }}
+          DEPTH: ${{ steps.gate.outputs.max-depth }}
+          LOOPS: ${{ steps.warn.outputs.loop-warnings }}
+          REPORT: ${{ steps.gate.outputs.report-path }}
+        run: |
+          test "$STATUS" = pass && test "$WARN" = fail || exit 1
+          test "$SPANS" = 9 && test "$TOTAL" = 4200 && test "$DEPTH" = 3 && test "$LOOPS" = 1 || exit 1
+          python - <<'PY'
+          import json, os
+          with open(os.environ['REPORT']) as source:
+              report = json.load(source)
+          assert report['top_slow_spans'][0]['name'] == 'compose_answer'
+          assert report['structure']['orphans'] == []
+          PY

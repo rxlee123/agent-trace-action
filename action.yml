@@ -1,0 +1,60 @@
+name: Agent Trace Loop and Latency Gate
+description: Fail CI on AI agent tool loops, slow traces, deep span trees, error spans and broken span DAGs.
+author: RannyX
+branding:
+  icon: activity
+  color: teal
+inputs:
+  trace-file:
+    description: Path to a JSON or JSONL file of spans (span_id, parent_id, name, kind, duration_ms, tokens, status)
+    required: true
+  max-total-duration-ms:
+    description: Maximum summed duration of root spans in ms (blank disables)
+    default: ''
+  max-span-depth:
+    description: Maximum span tree depth (root is depth 1)
+    default: '12'
+  max-repeated-tool-calls:
+    description: Maximum calls to the same tool under one parent, consecutive or total
+    default: '4'
+  max-error-spans:
+    description: Maximum spans with an error status
+    default: '0'
+  fail-on-breach:
+    description: Fail the step if any budget is breached
+    default: 'true'
+outputs:
+  status:
+    description: pass or fail
+    value: ${{ steps.gate.outputs.status }}
+  span-count:
+    description: Number of unique spans
+    value: ${{ steps.gate.outputs.span-count }}
+  total-duration-ms:
+    description: Summed duration of root spans in ms
+    value: ${{ steps.gate.outputs.total-duration-ms }}
+  max-depth:
+    description: Deepest span tree level
+    value: ${{ steps.gate.outputs.max-depth }}
+  loop-warnings:
+    description: Number of tool-loop warnings
+    value: ${{ steps.gate.outputs.loop-warnings }}
+  report-path:
+    description: Absolute path of the JSON report on the runner
+    value: ${{ steps.gate.outputs.report-path }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v6
+      with:
+        python-version: '3.12'
+    - id: gate
+      shell: bash
+      env:
+        TRACE_FILE: ${{ inputs.trace-file }}
+        MAX_TOTAL_DURATION_MS: ${{ inputs.max-total-duration-ms }}
+        MAX_SPAN_DEPTH: ${{ inputs.max-span-depth }}
+        MAX_REPEATED_TOOL_CALLS: ${{ inputs.max-repeated-tool-calls }}
+        MAX_ERROR_SPANS: ${{ inputs.max-error-spans }}
+        FAIL_ON_BREACH: ${{ inputs.fail-on-breach }}
+      run: python -I "$GITHUB_ACTION_PATH/src/agent_trace_action.py"
