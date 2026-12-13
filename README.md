@@ -121,3 +121,13 @@ python -m pip install pytest && python -m pytest -q
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## RannyX tools, servers & services
+
+Try [Agent Trace Waterfall](https://rxlee123.github.io/tools/agent-trace-waterfall.html) or browse the [full seven-tool directory](https://rxlee123.github.io/tools/) — free browser tools with no CDN dependencies.
+
+Related live Official MCP Registry / GHCR Docker servers: [agent-ci-mcp-server](https://github.com/rxlee123/agent-ci-mcp-server) (`io.github.rxlee123/agent-ci-mcp-server`, `ghcr.io/rxlee123/agent-ci-mcp-server`), [mcp-guard-mcp-server](https://github.com/rxlee123/mcp-guard-mcp-server) (`io.github.rxlee123/mcp-guard-mcp-server`, `ghcr.io/rxlee123/mcp-guard-mcp-server`), and [rag-eval-mcp-server](https://github.com/rxlee123/rag-eval-mcp-server) (`io.github.rxlee123/rag-eval-mcp-server`, `ghcr.io/rxlee123/rag-eval-mcp-server`).
+
+[RannyX Engineering Studio fixed-scope services](https://rxlee123.github.io/#services) · AgentTrace Telemetry Pro Kit ($19) · [Complete 5-in-1 Suite ($39)](https://rxlee3.gumroad.com/l/qklfjg).
+
+<!-- RannyX ecosystem links -->
