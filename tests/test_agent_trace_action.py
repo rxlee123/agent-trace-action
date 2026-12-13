@@ -458,7 +458,7 @@ def test_limits_defaults(monkeypatch):
 
 def test_action_yml_contract():
     text = (ROOT / "action.yml").read_text()
-    for item in ("icon: activity", "color: teal", "trace-file:", "max-total-duration-ms:", "max-span-depth:",
+    for item in ("icon: activity", "color: blue", "trace-file:", "max-total-duration-ms:", "max-span-depth:",
                  "max-repeated-tool-calls:", "max-error-spans:", "fail-on-breach:", "span-count:",
                  "total-duration-ms:", "max-depth:", "loop-warnings:", "report-path:", "agent_trace_action.py"):
         assert item in text

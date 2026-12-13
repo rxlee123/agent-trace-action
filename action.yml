@@ -3,7 +3,7 @@ description: Fail CI on AI agent tool loops, slow traces, deep span trees, error
 author: RannyX
 branding:
   icon: activity
-  color: teal
+  color: blue
 inputs:
   trace-file:
     description: Path to a JSON or JSONL file of spans (span_id, parent_id, name, kind, duration_ms, tokens, status)
