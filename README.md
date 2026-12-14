@@ -116,7 +116,8 @@ python -m pip install pytest && python -m pytest -q
 
 - [agent-trace-core](https://github.com/rxlee123/agent-trace-core): MIT Python library for agent trace analysis.
 - More free tools: [rxlee123.github.io](https://rxlee123.github.io/).
-- The optional [$39 5-in-1 Pro Suite](https://rxlee3.gumroad.com/l/qklfjg) includes AgentEval CI, LLM Cost Guard, RAG Eval, MCP Guard & Eval, and MCP Server Starter Kit. This action is free.
+- This action is free. To investigate a failed latency check, get the [AgentTrace Pro Kit — $19](https://rxlee3.gumroad.com/l/bnngl) for offline flamegraphs and trace comparisons.
+- The [7-in-1 All-Access Suite — $49](https://rxlee3.gumroad.com/l/memccg) includes AgentTrace and PromptDiff alongside the five kits in the [$39 5-in-1 Pro Suite](https://rxlee3.gumroad.com/l/qklfjg).
 
 ## License
 
