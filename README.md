@@ -114,6 +114,8 @@ python -m pip install pytest && python -m pytest -q
 
 ## Related
 
+- For OpenTelemetry JSON exports, use [`otel_agent_trace_audit.py`](https://gist.github.com/rxlee123/be57248c9ad90f9885aee3e291ab5961) to investigate slow spans locally. This standalone script uses a different input format from the gate.
+
 - [agent-trace-core](https://github.com/rxlee123/agent-trace-core): MIT Python library for agent trace analysis.
 - More free tools: [rxlee123.github.io](https://rxlee123.github.io/).
 - This action is free. To investigate a failed latency check, get the [AgentTrace Pro Kit — $19](https://rxlee3.gumroad.com/l/bnngl) for offline flamegraphs and trace comparisons.
