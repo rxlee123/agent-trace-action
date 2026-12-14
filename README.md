@@ -115,6 +115,7 @@ python -m pip install pytest && python -m pytest -q
 ## Related
 
 - For OpenTelemetry JSON exports, use [`otel_agent_trace_audit.py`](https://gist.github.com/rxlee123/be57248c9ad90f9885aee3e291ab5961) to investigate slow spans locally. This standalone script uses a different input format from the gate.
+- Estimate how many runs can fail with the [AI Agent SLO & Error-Budget Calculator](https://rxlee123.github.io/tools/agent-slo-error-budget.html).
 - Use [`agent_slo_burn_rate.py`](https://gist.github.com/rxlee123/6ae0f78da9bf10afd88d95822bcaa450) to check how quickly an agent is consuming its SLO error budget.
 
 - [agent-trace-core](https://github.com/rxlee123/agent-trace-core): MIT Python library for agent trace analysis.
